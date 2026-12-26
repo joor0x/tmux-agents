@@ -3614,7 +3614,10 @@ async function run() {
   // ---- the installable tmux-agents skill -----------------------------------------
   {
     const skillHome = fs.mkdtempSync(path.join(os.tmpdir(), 'tmux-agents-skill-'));
-    const prior = { claude: process.env.CLAUDE_CONFIG_DIR, codex: process.env.CODEX_HOME };
+    const prior = { claude: process.env.CLAUDE_CONFIG_DIR, codex: process.env.CODEX_HOME, home: process.env.HOME };
+    // Antigravity's directory has no override of its own: without this the test
+    // would write to the real ~/.gemini.
+    process.env.HOME = skillHome;
     process.env.CLAUDE_CONFIG_DIR = path.join(skillHome, 'claude');
     process.env.CODEX_HOME = path.join(skillHome, 'codex');
     const skillProvider = makeProvider();
@@ -3628,6 +3631,7 @@ async function run() {
       await skillProvider.installSkill();
       assert.strictEqual(fs.readFileSync(skillPath('claude'), 'utf8'), text);
       assert.ok(!fs.existsSync(skillPath('codex')), 'an agent with no config directory gets nothing created for it');
+      assert.ok(!fs.existsSync(path.join(skillHome, '.gemini')), 'Antigravity included');
       const entry = () => skillProvider.integrationCatalog().find((e) => e.id === 'skill-claude');
       assert.strictEqual(entry().state, 'installed');
 
@@ -3643,10 +3647,21 @@ async function run() {
       assert.strictEqual(removeSkill('codex'), false);
       assert.strictEqual(fs.readFileSync(skillPath('codex'), 'utf8'), '# my own tmux-agents notes\n', 'a skill TmuxAgents did not write is never overwritten or removed');
 
+      const agySkill = path.join(skillHome, '.gemini', 'config', 'skills', 'tmux-agents', 'SKILL.md');
+      assert.strictEqual(skillPath('antigravity'), agySkill);
+      fs.mkdirSync(path.join(skillHome, '.gemini', 'config'), { recursive: true });
+      await skillProvider.installSkill();
+      assert.strictEqual(fs.readFileSync(agySkill, 'utf8'), text, 'Antigravity gets the same copy');
+      fs.writeFileSync(agySkill, text.replace(root, '/old/install'));
+      refreshInstalledSkills();
+      assert.strictEqual(fs.readFileSync(agySkill, 'utf8'), text, 'and it is refreshed after an update');
+      assert.strictEqual(removeSkill('antigravity'), true);
+      assert.ok(!fs.existsSync(path.dirname(agySkill)));
+
       assert.strictEqual(removeSkill('claude'), true);
       assert.ok(!fs.existsSync(path.dirname(skillPath('claude'))), 'removal takes the now-empty skill folder with it');
     } finally {
-      for (const [key, name] of [['claude', 'CLAUDE_CONFIG_DIR'], ['codex', 'CODEX_HOME']]) {
+      for (const [key, name] of [['claude', 'CLAUDE_CONFIG_DIR'], ['codex', 'CODEX_HOME'], ['home', 'HOME']]) {
         if (prior[key] == null) delete process.env[name]; else process.env[name] = prior[key];
       }
       fs.rmSync(skillHome, { recursive: true, force: true });
@@ -4382,6 +4397,47 @@ async function run() {
       fs.writeFileSync(file('AGENTS.md'), '# Mine\n');
       fs.symlinkSync('AGENTS.md', file('CLAUDE.md'));
       assert.strictEqual(actions(), 'append,unchanged');
+
+      // An import counts wherever Claude Code expands it, and only there.
+      fs.rmSync(file('CLAUDE.md'));
+      for (const [text, action] of [
+        ['Read @AGENTS.md first\n', 'unchanged'],
+        ['- @./AGENTS.md\n', 'unchanged'],
+        ['`npm test`, then @AGENTS.md and `npm run lint`\n', 'unchanged'],
+        ['```\ncode\n```\n@AGENTS.md\n', 'unchanged'],
+        ['Never write `@AGENTS.md` here\n', 'append'],
+        ['```\n@AGENTS.md\n```\n', 'append'],
+        ['<!-- @AGENTS.md -->\n', 'append'],
+        ['mail me@AGENTS.md or @AGENTS.md.bak\n', 'append'],
+      ]) {
+        fs.writeFileSync(file('CLAUDE.md'), text);
+        assert.strictEqual(actions(), `append,${action}`, text);
+      }
+
+      // A copy of the section left from before the import was added goes away;
+      // the user's text around it does not.
+      fs.writeFileSync(file('CLAUDE.md'), `@AGENTS.md\n\n${PROJECT_BLOCK}\n\n# Mine\n`);
+      assert.strictEqual(actions(), 'append,remove');
+      applyProjectInit(planProjectInit(dir));
+      assert.strictEqual(read('CLAUDE.md'), '@AGENTS.md\n\n# Mine\n');
+      assert.strictEqual(actions(), 'unchanged,unchanged');
+      fs.writeFileSync(file('CLAUDE.md'), '@AGENTS.md\n<!-- tmux-agents:start -->\nhalf a block\n');
+      assert.strictEqual(actions(), 'unchanged,skip');
+
+      // .claude/CLAUDE.md is read too: if it imports AGENTS.md, no second file.
+      fs.rmSync(file('CLAUDE.md'));
+      fs.mkdirSync(file('.claude'));
+      fs.writeFileSync(file('.claude/CLAUDE.md'), '# Mine\n@../AGENTS.md\n');
+      assert.strictEqual(actions(), 'unchanged,unchanged');
+      applyProjectInit(planProjectInit(dir));
+      assert.ok(!fs.existsSync(file('CLAUDE.md')));
+      fs.writeFileSync(file('CLAUDE.md'), '# Root rules\n');
+      assert.strictEqual(actions(), 'unchanged,unchanged');
+      fs.rmSync(file('CLAUDE.md'));
+      fs.writeFileSync(file('.claude/CLAUDE.md'), '# No import\n');
+      assert.strictEqual(actions(), 'unchanged,create');
+      fs.rmSync(file('.claude'), { recursive: true });
+      fs.writeFileSync(file('CLAUDE.md'), '@AGENTS.md\n');
 
       // Damaged markers are reported, never guessed at.
       fs.rmSync(file('CLAUDE.md'));

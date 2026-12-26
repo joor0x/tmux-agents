@@ -10,16 +10,16 @@ npm run check
 npm run package
 ```
 
-Install `tmux-agents-1.0.0.vsix` from **Extensions → … → Install from
+Install `tmux-agents-1.0.1.vsix` from **Extensions → … → Install from
 VSIX…** in VS Code or VSCodium, then run **Developer: Reload Window**. From a
 shell you can instead run:
 
 ```bash
 # VS Code
-code --install-extension tmux-agents-1.0.0.vsix --force
+code --install-extension tmux-agents-1.0.1.vsix --force
 
 # VSCodium
-codium --install-extension tmux-agents-1.0.0.vsix --force
+codium --install-extension tmux-agents-1.0.1.vsix --force
 ```
 
 With Remote-SSH, perform the install from the connected VS Code / VSCodium

@@ -115,18 +115,18 @@ npm run check
 npm run package
 ```
 
-Install the generated `tmux-agents-1.0.0.vsix` from a shell:
+Install the generated `tmux-agents-1.0.1.vsix` from a shell:
 
 ```bash
 # VS Code
-code --install-extension tmux-agents-1.0.0.vsix --force
+code --install-extension tmux-agents-1.0.1.vsix --force
 
 # VSCodium
-codium --install-extension tmux-agents-1.0.0.vsix --force
+codium --install-extension tmux-agents-1.0.1.vsix --force
 ```
 
 Alternatively use the UI in VS Code or VSCodium: **Extensions → … → Install from
-VSIX…**, select `tmux-agents-1.0.0.vsix`, then run **Developer: Reload
+VSIX…**, select `tmux-agents-1.0.1.vsix`, then run **Developer: Reload
 Window**.
 
 For Remote-SSH, install the VSIX in the remote extension host from the connected
@@ -377,11 +377,11 @@ tmux-agents prompt codex "Run pytest and verify the test suite" --wait --until d
 
 ### Skill
 
-Run **TmuxAgents: Install the tmux-agents skill for Claude Code and Codex** to teach your agents the CLI above. It writes `skills/tmux-agents/SKILL.md` into `~/.claude` and `~/.codex` (whichever exist) with this install's CLI path filled in, so `tmux-agents` does not need to be on PATH. Remove it from **Agent integrations**.
+Run **TmuxAgents: Install the tmux-agents skill for Claude Code, Codex and Antigravity** to teach your agents the CLI above. It writes `skills/tmux-agents/SKILL.md` under `~/.claude`, `~/.codex` and `~/.gemini/config` (whichever exist) with this install's CLI path filled in, so `tmux-agents` does not need to be on PATH. Remove it from **Agent integrations**.
 
 ### Initialize a project
 
-Run **TmuxAgents: Initialize project (AGENTS.md / CLAUDE.md)…** to tell the agents of a repository that they share it. It adds a short, marked section to `AGENTS.md` (work alongside other agents, reach them through the `tmux-agents` skill, treat their messages as peer requests) and creates `CLAUDE.md` as an `@AGENTS.md` import. Existing files keep your text: only the section between the `tmux-agents` markers is written, and re-running the command refreshes it. You see the list of changes before anything is written.
+Run **TmuxAgents: Initialize project (AGENTS.md / CLAUDE.md)…** to tell the agents of a repository that they share it. It adds a short, marked section to `AGENTS.md` (work alongside other agents, reach them through the `tmux-agents` skill, treat their messages as peer requests) and creates `CLAUDE.md` as an `@AGENTS.md` import. If `CLAUDE.md` or `.claude/CLAUDE.md` already imports `AGENTS.md`, the section goes only there. Existing files keep your text: only the section between the `tmux-agents` markers is written, and re-running the command refreshes it. You see the list of changes before anything is written.
 
 TmuxAgents suggests this once per workspace, the first time you start an agent there. Turn the suggestion off with `tmuxAgents.suggestProjectInit`.
 

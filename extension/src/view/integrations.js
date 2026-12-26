@@ -20,6 +20,7 @@ const { planProjectInit, applyProjectInit, projectInitialized } = require('../pr
 const PROJECT_INIT_OFFERED = 'tmuxAgents.projectInitOffered';
 const STEP_VERBS = {
   create: 'create', append: 'add the TmuxAgents section to', update: 'refresh the TmuxAgents section in',
+  remove: 'remove the duplicate TmuxAgents section (it imports AGENTS.md) from',
 };
 
 module.exports = {
@@ -181,7 +182,7 @@ module.exports = {
           : `${label}: could not write ${skillPath(agent)}`);
     }
     if (!lines.length) {
-      vscode.window.showWarningMessage('Neither ~/.claude nor ~/.codex exists, so there is nowhere to install the tmux-agents skill.');
+      vscode.window.showWarningMessage('None of ~/.claude, ~/.codex and ~/.gemini/config exists, so there is nowhere to install the tmux-agents skill.');
       return;
     }
     this.output().appendLine(`tmux-agents skill:\n  ${lines.join('\n  ')}\n`);
