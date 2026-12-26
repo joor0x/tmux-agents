@@ -2,7 +2,7 @@
   "name": "tmux-agents",
   "displayName": "TmuxAgents — Multi-Agent Tmux Panel & Sidebar",
   "description": "Run multiple instances of Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi & Devin in persistent tmux sessions — from a movable VS Code Panel or Sidebar, plus free mode for any existing tmux session.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "joor0x",
   "license": "MIT",
   "icon": "icon.png",
@@ -197,7 +197,7 @@
       },
       {
         "command": "tmuxAgents.installSkill",
-        "title": "Install the tmux-agents skill for Claude Code and Codex",
+        "title": "Install the tmux-agents skill for Claude Code, Codex and Antigravity",
         "category": "TmuxAgents",
         "icon": "$(book)"
       },

@@ -42,12 +42,19 @@ function sameFile(a, b) {
   try { return fs.realpathSync(a) === fs.realpathSync(b); } catch { return false; }
 }
 
-function importsAgentsFile(text) {
-  return /^@(?:\.\/)?AGENTS\.md\s*$/m.test(text);
+// Claude Code expands an @path anywhere in a line, but not inside code or an
+// HTML comment. `prefix` is the way from the importing file to AGENTS.md.
+function importsAgentsFile(text, prefix = '(?:\\./)?') {
+  const prose = text
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/^[ \t]*(`{3,}|~{3,})[\s\S]*?(?:^[ \t]*\1[`~]*[ \t]*$|(?![\s\S]))/gm, '')
+    .replace(/(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g, '');
+  return new RegExp(`(?:^|\\s)@${prefix}AGENTS\\.md(?=\\s|$)`).test(prose);
 }
 
 // What it takes to make `file` carry the current block:
 // create | append | update | unchanged | skip (markers we cannot trust).
+// A file that gets the section through an import has its own copy removed.
 function blockStep(file, text, fresh) {
   if (text == null) return { file, action: 'create', text: fresh };
   const start = text.indexOf(BLOCK_START);
@@ -63,13 +70,30 @@ function blockStep(file, text, fresh) {
   return next === text ? { file, action: 'unchanged' } : { file, action: 'update', text: next };
 }
 
+function removeBlockStep(file, text) {
+  const start = text.indexOf(BLOCK_START);
+  if (start < 0) return { file, action: 'unchanged' };
+  const step = blockStep(file, text);
+  if (step.action === 'skip') return step;
+  const before = text.slice(0, start).trimEnd();
+  const after = text.slice(text.indexOf(BLOCK_END, start) + BLOCK_END.length).trimStart();
+  return { file, action: 'remove', text: [before, after].filter(Boolean).join('\n\n').trimEnd() + '\n' };
+}
+
 function planProjectInit(root) {
   const agents = path.join(root, 'AGENTS.md');
   const claude = path.join(root, 'CLAUDE.md');
   const steps = [blockStep(agents, readText(agents), NEW_AGENTS_FILE)];
   const claudeText = readText(claude);
-  if (claudeText == null) steps.push({ file: claude, action: 'create', text: NEW_CLAUDE_FILE });
-  else if (sameFile(agents, claude) || importsAgentsFile(claudeText)) steps.push({ file: claude, action: 'unchanged' });
+  // Claude Code reads .claude/CLAUDE.md as project instructions too.
+  const nested = path.join(root, '.claude', 'CLAUDE.md');
+  const nestedText = readText(nested);
+  const nestedImports = nestedText != null
+    && (sameFile(agents, nested) || importsAgentsFile(nestedText, '(?:\\./)?\\.\\./'));
+  if (claudeText == null && nestedImports) steps.push({ file: nested, action: 'unchanged' });
+  else if (claudeText == null) steps.push({ file: claude, action: 'create', text: NEW_CLAUDE_FILE });
+  else if (sameFile(agents, claude)) steps.push({ file: claude, action: 'unchanged' });
+  else if (nestedImports || importsAgentsFile(claudeText)) steps.push(removeBlockStep(claude, claudeText));
   // A CLAUDE.md with its own content is not turned into an import of a file it
   // never mentioned: it gets the same managed block instead.
   else steps.push(blockStep(claude, claudeText, NEW_CLAUDE_FILE));

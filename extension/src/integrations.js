@@ -221,7 +221,7 @@ export const TmuxAgentsState = async () => ({
 `;
 
 // ---- the tmux-agents skill ------------------------------------------------------
-// Claude Code and Codex both load personal skills from <config>/skills/<name>/
+// Claude Code, Codex and Antigravity all load personal skills from <config>/skills/<name>/
 // SKILL.md. The installed copy is the bundled skill with two things resolved
 // against this install: the CLI path (agents rarely have `tmux-agents` on PATH)
 // and the MCP server path. The marker is what lets a later version refresh or
@@ -230,6 +230,9 @@ const SKILL_MARKER = '<!-- Installed by TmuxAgents. Reinstalling overwrites edit
 const SKILL_AGENTS = {
   claude: { label: 'Claude Code', home: () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude') },
   codex: { label: 'Codex', home: () => process.env.CODEX_HOME || path.join(os.homedir(), '.codex') },
+  // agy also reads ~/.agents/skills, but so does Codex, which would then see the
+  // skill twice. It has no variable that moves its config directory.
+  antigravity: { label: 'Antigravity', home: () => path.join(os.homedir(), '.gemini', 'config') },
 };
 
 function skillPath(agent) {

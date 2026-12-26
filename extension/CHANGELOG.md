@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1
+
+### Added
+
+- **The `tmux-agents` skill for Antigravity.** *TmuxAgents: Install the tmux-agents skill* now also writes it to `~/.gemini/config/skills/`, where `agy` looks for personal skills, and **Agent integrations** lists, refreshes and removes that copy like the Claude Code and Codex ones.
+
+### Fixed
+
+- **Initialize project no longer duplicates its section when `CLAUDE.md` imports `AGENTS.md`.** An `@AGENTS.md` inside a sentence or list item now counts as an import (one in code or a comment does not), an import in `.claude/CLAUDE.md` is recognized, and a copy of the section left in a `CLAUDE.md` that imports `AGENTS.md` is removed.
+
 ## 1.0.0
 
 Standalone release as **TmuxAgents** (`joor0x.tmux-agents`), with a dedicated icon, a collision-free namespace, and full support for multi-instance agents and movable Panel/Sidebar layouts.
