@@ -19,16 +19,18 @@ git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin main vX.Y.Z
 ```
 
-The two publish steps are independent: without `VSCE_PAT` the Marketplace step
-(and the run) fails, but Open VSX is still published.
+The two publish steps are independent: if the Marketplace step fails, so does the
+run, but Open VSX is still attempted.
 
-One-time setup: create the `joor0x` publisher (section 2) and the `joor0x`
-Open VSX namespace (section 4), then store the tokens as repository secrets:
+One-time setup:
 
-```bash
-gh secret set VSCE_PAT -R joor0x/tmux-agents
-gh secret set OVSX_PAT -R joor0x/tmux-agents
-```
+1. Create the `joor0x` publisher (section 2) and its Trusted Publishing policy
+   (section 3). The Marketplace step uses OIDC, so it needs no token.
+2. Create the `joor0x` Open VSX namespace (section 4) and store its token:
+
+   ```bash
+   gh secret set OVSX_PAT -R joor0x/tmux-agents
+   ```
 
 The sections below describe the manual equivalent.
 
@@ -50,25 +52,28 @@ git push -u origin main
    account.
 2. **Create publisher** — the **ID** you choose goes into `package.json`
    (`"publisher"`).
-3. Create an **Azure DevOps Personal Access Token (PAT)**:
-   https://dev.azure.com → User settings → Personal Access Tokens → New Token →
-   Organization: **All accessible**, Scope: **Marketplace → Manage**. Copy it.
 
-## 3. Log in and publish
+## 3. Allow the release workflow to publish (one time)
 
-```bash
-npm i -g @vscode/vsce          # or use npx
-vsce login YOUR_PUBLISHER_ID   # paste the PAT
-vsce publish                   # reads version from package.json
-```
+At https://marketplace.visualstudio.com/manage open the publisher, then
+**Trusted Publishing → Create**:
 
-Bump + publish in one step later:
+| Field | Value |
+|---|---|
+| Policy name | `Release workflow` |
+| Repository owner | `joor0x` |
+| Repository | `tmux-agents` |
+| Workflow | `release.yml` |
+| Environment | leave empty |
 
-```bash
-vsce publish patch   # 0.5.0 -> 0.5.1   (also: minor / major)
-```
+The values must match the workflow exactly: renaming `release.yml`, the
+repository, or adding a GitHub environment means updating the policy.
+`vsce publish --oidc` needs `@vscode/vsce` 4 and Node.js 22 or later, and only
+works inside GitHub Actions.
 
-Or upload the `.vsix` manually at https://marketplace.visualstudio.com/manage.
+Manual fallback: upload the `.vsix` at
+https://marketplace.visualstudio.com/manage. Avoid Personal Access Tokens; Azure
+DevOps retires the global ones on January 27, 2027.
 
 ## 4. (Optional) Open VSX — for Cursor / VSCodium users
 
