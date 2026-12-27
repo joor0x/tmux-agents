@@ -5,7 +5,7 @@
 Build the VSIX on a machine with Node.js:
 
 ```bash
-cd claude-tmux-sidebar
+cd tmux-agents
 npm run check
 npm run package
 ```

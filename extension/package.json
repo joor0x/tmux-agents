@@ -43,12 +43,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/joor0x/claude-tmux-sidebar"
+    "url": "https://github.com/joor0x/tmux-agents"
   },
   "bugs": {
-    "url": "https://github.com/joor0x/claude-tmux-sidebar/issues"
+    "url": "https://github.com/joor0x/tmux-agents/issues"
   },
-  "homepage": "https://github.com/joor0x/claude-tmux-sidebar#readme",
+  "homepage": "https://github.com/joor0x/tmux-agents#readme",
   "activationEvents": [],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -64,7 +64,7 @@
     "lint": "eslint .",
     "check": "npm run lint && node test/test.js",
     "test": "node test/test.js",
-    "package": "npx @vscode/vsce package --baseContentUrl https://github.com/joor0x/claude-tmux-sidebar/blob/HEAD/extension --baseImagesUrl https://github.com/joor0x/claude-tmux-sidebar/raw/HEAD/extension"
+    "package": "npx @vscode/vsce package --baseContentUrl https://github.com/joor0x/tmux-agents/blob/HEAD/extension --baseImagesUrl https://github.com/joor0x/tmux-agents/raw/HEAD/extension"
   },
   "contributes": {
     "viewsContainers": {

@@ -404,7 +404,7 @@ Exposed MCP tools: `list_agents`, `get_agent_status`, `read_agent_output`, `prom
 
 ## Cloud agents (agent-bus)
 
-Optional. [agent-bus](https://github.com/joor0x/claude-tmux-sidebar#agent-bus) is a small message queue (a Cloudflare Worker + D1 database you deploy yourself) that lets you and your local tmux agents (`claude`, `codex`, `agy`) collaborate asynchronously with cloud agents such as **`duet`**, **`dots`** and **`muse`** over MCP or REST.
+Optional. [agent-bus](https://github.com/joor0x/tmux-agents#agent-bus) is a small message queue (a Cloudflare Worker + D1 database you deploy yourself) that lets you and your local tmux agents (`claude`, `codex`, `agy`) collaborate asynchronously with cloud agents such as **`duet`**, **`dots`** and **`muse`** over MCP or REST.
 
 Once `~/.config/agent-bus/config.json` exists (`{"url": "https://…", "token": "…"}`), TmuxAgents enables:
 
@@ -422,7 +422,7 @@ The count refreshes once a minute while the window is focused, and when the wind
 | `notify` (default) | A notification shows the reply's summary with a **Hand to <agent>** button. |
 | `auto` | The reply is handed over as soon as the agent is back at the prompt. Never over a dialog or mid-turn; it is retried on the next refresh. |
 
-Handing over types one line with the reply's id and summary; the agent claims the content itself through the skill. A reply for a session in another window is left to that window. The inbox tooltip lists the requests still waiting (`Waiting on duet (claimed): …`), and you are told when one is closed without an answer. This needs a Worker with reply support: see [Requests and replies](https://github.com/joor0x/claude-tmux-sidebar#requests-and-replies).
+Handing over types one line with the reply's id and summary; the agent claims the content itself through the skill. A reply for a session in another window is left to that window. The inbox tooltip lists the requests still waiting (`Waiting on duet (claimed): …`), and you are told when one is closed without an answer. This needs a Worker with reply support: see [Requests and replies](https://github.com/joor0x/tmux-agents#requests-and-replies).
 
 ## Git Worktree Isolation
 
