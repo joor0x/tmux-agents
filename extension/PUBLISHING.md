@@ -3,7 +3,7 @@
 ## 0. Verify package metadata
 
 Originally forked from `Danesed/claude-tmux-sidebar`, published as
-`joor0x.tmux-agents` from the `joor0x/claude-tmux-sidebar` repository.
+`joor0x.tmux-agents` from the `joor0x/tmux-agents` repository.
 
 ## Releasing (automated)
 
@@ -26,8 +26,8 @@ One-time setup: create the `joor0x` publisher (section 2) and the `joor0x`
 Open VSX namespace (section 4), then store the tokens as repository secrets:
 
 ```bash
-gh secret set VSCE_PAT -R joor0x/claude-tmux-sidebar
-gh secret set OVSX_PAT -R joor0x/claude-tmux-sidebar
+gh secret set VSCE_PAT -R joor0x/tmux-agents
+gh secret set OVSX_PAT -R joor0x/tmux-agents
 ```
 
 The sections below describe the manual equivalent.
@@ -35,10 +35,10 @@ The sections below describe the manual equivalent.
 ## 1. Publish the source on GitHub
 
 ```bash
-cd claude-tmux-sidebar
+cd tmux-agents
 git add -A && git commit -m "TmuxAgents v1.0.0"
 git branch -M main
-git remote add origin https://github.com/joor0x/claude-tmux-sidebar.git
+git remote add origin https://github.com/joor0x/tmux-agents.git
 git push -u origin main
 ```
 
