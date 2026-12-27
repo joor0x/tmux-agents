@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # Marketplace Trusted Publishing (OIDC)
 
 concurrency:
   group: release-${{ github.ref }}
@@ -45,9 +46,7 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" tmux-agents.vsix --clobber
 
       - name: Publish to Visual Studio Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx --yes @vscode/vsce publish --packagePath tmux-agents.vsix --skip-duplicate
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath tmux-agents.vsix --skip-duplicate
 
       - name: Publish to Open VSX
         if: ${{ !cancelled() }}
