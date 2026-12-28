@@ -10,5 +10,6 @@ test/**
 eslint.config.js
 **/*.map
 .DS_Store
-# The packaged README links to the screenshot on GitHub.
+# The packaged README links to the screenshots on GitHub.
 media/agentmux.0.10.0.png
+media/tmux-agents.1.0.1.png
