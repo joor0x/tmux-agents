@@ -6,7 +6,7 @@ Run **Claude Code**, **OpenAI Codex CLI**, **Google Antigravity** (`agy`), **Ope
 Research), **pi** (Earendil) and **Devin** (Cognition `devin`) in persistent tmux sessions — including **multiple simultaneous instances of each agent** — switch between them
 instantly, move the view freely between the **Panel** and the **Sidebar**, and hand work from one agent to another from a single VS Code view.
 
-![TmuxAgents in action: multiple persistent AI coding agents in tmux with live state and telemetry footer](media/agentmux.0.10.0.png)
+![TmuxAgents in the VS Code Panel: tabs for two Claude Code instances, Codex and Antigravity, with live agent state and a telemetry footer](media/tmux-agents.1.0.1.png)
 
 ## Highlights
 
