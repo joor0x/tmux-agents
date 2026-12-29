@@ -2,6 +2,8 @@
 
 > Originally forked from [AgentMux (`claude-tmux-sidebar`)](https://github.com/Danesed/claude-tmux-sidebar) by Danilo Danese (MIT License).
 
+![TmuxAgents in the VS Code Panel: tabs for two Claude Code instances, Codex and Antigravity, with live agent state and a telemetry footer](extension/media/tmux-agents.1.0.1.png)
+
 | Directory | What it is |
 | --- | --- |
 | [`extension/`](extension/) | The **TmuxAgents** VS Code extension (`joor0x.tmux-agents`): multiple instances of Claude Code, Codex, Antigravity and other agents in tmux, mirrored in a movable Panel or Sidebar. See [`extension/README.md`](extension/README.md). |
